@@ -1,7 +1,5 @@
 <p align="center"><img src="img/logo.png" alt="Pombal" width="360"></p>
 
-# Pombal
-
 O Pombal junta vários provedores de e-mail temporário numa única API em Go. Ele cria uma caixa, espera o e-mail chegar e extrai o código de verificação e os links de confirmação. Tudo roda em Docker.
 
 | Provedor | Tipo | Nome personalizado | Apagar mensagem | Caixa pública | Observação |
