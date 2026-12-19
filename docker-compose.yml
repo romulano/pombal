@@ -1,0 +1,56 @@
+name: pombal
+
+services:
+  api:
+    build:
+      context: .
+      dockerfile: deploy/docker/Dockerfile
+      target: api
+    image: pombal/api:dev
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      DATABASE_URL: postgres://pombal:${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}@postgres:5432/pombal?sslmode=disable
+    ports:
+      - "127.0.0.1:${POMBAL_PORT:-8080}:8080"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    networks: [backend, egress]
+    deploy:
+      resources:
+        limits:
+          memory: 256m
+          cpus: "1.0"
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: pombal
+      POSTGRES_DB: pombal
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U pombal -d pombal"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [backend]
+    deploy:
+      resources:
+        limits:
+          memory: 512m
+
+networks:
+  backend:
+    internal: true
+  egress: {}
+
+volumes:
+  pgdata: {}
